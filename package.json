@@ -5,7 +5,8 @@
   "description": "Protected build & encryption pipeline for Anivio stream providers",
   "scripts": {
     "build": "node scripts/build.js",
-    "verify": "node scripts/verify.js"
+    "verify": "node scripts/verify.js",
+    "deploy": "node scripts/deploy.js"
   },
   "devDependencies": {
     "javascript-obfuscator": "^4.1.1"
