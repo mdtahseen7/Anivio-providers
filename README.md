@@ -14,7 +14,7 @@ All plugins execute natively inside Anivio's embedded **QuickJS** runtime with z
    ```
    https://anivio.eu.cc/plugins/v2/manifest.json
    ```
-   *(Older Anivio builds without `v2` encrypted-bundle support can use `https://anivio.eu.cc/plugins/manifest.json`.)*
+   *(All bundles require an `ANV1`-capable build of Anivio.)*
 4. Tap **Install / Refresh**. All available providers will appear with their icons and descriptions.
 5. Enable your desired providers and tap **Test** to verify connectivity.
 
@@ -83,10 +83,10 @@ Anivio-providers/
 ├── package.json             # Build, verification, and VPS deploy scripts
 ├── icons/                   # Local provider icon assets (PNG / ICO)
 ├── scripts/
-│   ├── build.js             # Builds QuickJS-obfuscated (v1) & ANV1-encrypted (v2) bundles
-│   ├── verify.js            # Runs 48/48 eval + live stream checks across v1 and v2
+│   ├── build.js             # Builds ANV1 + __anivio_unseal encrypted bundles
+│   ├── verify.js            # Runs 48/48 eval + anti-copy + live stream checks
 │   └── deploy.js            # One-command build, verify, VPS upload, and Cloudflare purge
-├── providers/               # Built QuickJS-safe obfuscated provider bundles (v1)
+├── providers/               # Built ANV1-encrypted provider bundles
 │   ├── anibd.js             # AniBD anime provider
 │   ├── anichi.js            # AniChi provider
 │   ├── anifam.js            # AniFam anime provider (Sub & Dub, HD-1)
@@ -156,8 +156,8 @@ All plugins are written in JavaScript and executed by Anivio using embedded **Qu
 Readable provider sources (`src/providers/`), encrypted release artifacts (`dist/`), and signing keys (`.anivio-keys.json`) stay local and gitignored:
 
 ```bash
-npm run build            # Generates providers/*.js (v1 obfuscated) + dist/v2 (ANV1 encrypted)
-npm run verify           # Verifies all 48 providers in Anivio's IIFE wrapper + live smoke tests
-npm run deploy           # build + verify + upload v1/v2 to anivio.eu.cc + purge Cloudflare cache
-npm run deploy -- --push # Same as above, plus commits and pushes updated v1 artifacts to main
+npm run build            # Generates ANV1-encrypted bundles across providers/, dist/v1, and dist/v2
+npm run verify           # Verifies all 48 providers (ANV1 decrypt, __anivio_unseal guard, live smoke tests)
+npm run deploy           # build + verify + upload to anivio.eu.cc + purge Cloudflare cache
+npm run deploy -- --push # Same as above, plus commits and pushes updated artifacts to main
 ```

@@ -3,6 +3,8 @@ package-lock.json
 .DS_Store
 Thumbs.db
 *.log
+*.bundle
+test-*.js
 src/
 dist/
 .anivio-keys.json

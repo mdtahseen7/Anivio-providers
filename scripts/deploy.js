@@ -59,7 +59,7 @@ async function purgeCloudflare(cfZoneId, cfApiToken) {
 async function main() {
   const cfg = loadDeployConfig();
 
-  // 1. Build obfuscated (v1) + encrypted (v2) bundles
+  // 1. Build ANV1 + __anivio_unseal encrypted bundles
   runNode('scripts/build.js');
 
   // 2. Verify all 48 providers (eval + live smoke checks)
@@ -99,13 +99,13 @@ async function main() {
   // 4. Purge Cloudflare cache
   await purgeCloudflare(cfg.cfZoneId, cfg.cfApiToken);
 
-  // 5. Optional --push flag to commit & push updated v1/manifest to origin/main
+  // 5. Optional --push flag to commit & push updated ANV1 providers/manifest to origin/main
   if (process.argv.includes('--push')) {
-    console.log('\n==> Pushing v1 artifacts to GitHub...');
+    console.log('\n==> Pushing ANV1 artifacts to GitHub...');
     execOrThrow('git', ['add', 'providers/', 'manifest.json', 'README.md', '.gitignore', 'package.json', 'scripts/'], { cwd: ROOT });
     const status = execFileSync('git', ['status', '--short'], { cwd: ROOT, encoding: 'utf8' });
     if (status.trim()) {
-      execOrThrow('git', ['commit', '-m', 'chore(deploy): build & sync obfuscated providers'], { cwd: ROOT });
+      execOrThrow('git', ['commit', '-m', 'chore(deploy): build & sync ANV1 providers'], { cwd: ROOT });
       execOrThrow('git', ['push', 'origin', 'main'], { cwd: ROOT });
     } else {
       console.log('Nothing new to commit on git.');
