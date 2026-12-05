@@ -266,6 +266,7 @@ function main() {
   const files = fs.readdirSync(SRC_DIR).filter(f => f.endsWith('.js')).sort();
   if (files.length === 0) throw new Error('No .js files found in src/providers');
 
+  fs.mkdirSync(V1_DIR, { recursive: true });
   fs.mkdirSync(path.join(DIST_V1, 'providers'), { recursive: true });
   fs.mkdirSync(path.join(DIST_V2, 'providers'), { recursive: true });
 
@@ -276,12 +277,8 @@ function main() {
     const srcPath = path.join(SRC_DIR, file);
     const rawCode = fs.readFileSync(srcPath, 'utf8');
 
-    // 1) v1: QuickJS-safe obfuscated plain JS (backwards-compatible)
-    const obfV1 = obfuscateQuickJs(rawCode, file);
-    fs.writeFileSync(path.join(V1_DIR, file), obfV1, 'utf8');
-    fs.writeFileSync(path.join(DIST_V1, 'providers', file), obfV1, 'utf8');
-
-    // 2) v2: Seal URL literals + native Anivio guard -> obfuscate -> ANV1 AES-256-GCM envelope
+    // Seal URL literals + native Anivio guard -> obfuscate -> ANV1 AES-256-GCM envelope
+    // Both tracked providers/*.js (and dist/v1 + dist/v2) emit ANV1-encrypted bundles now.
     let v2Source = rawCode;
     if (!SKIP_OBFUSCATE.has(file)) {
       const candidateSealed = sealUrlStringLiterals(rawCode, sealKey);
@@ -301,6 +298,9 @@ function main() {
     const guardedV2 = `if(typeof __anivio_unseal!=="function"||__anivio_unseal(${JSON.stringify(guardToken)})!=="ANIVIO_OK"){throw new Error("Anivio native runtime required");}\n` + v2Source;
     const obfV2 = SKIP_OBFUSCATE.has(file) ? guardedV2 : obfuscateQuickJs(guardedV2, file);
     const encV2 = encryptAnv1Envelope(obfV2, envelopeKey);
+
+    fs.writeFileSync(path.join(V1_DIR, file), encV2, 'utf8');
+    fs.writeFileSync(path.join(DIST_V1, 'providers', file), encV2, 'utf8');
     fs.writeFileSync(path.join(DIST_V2, 'providers', file), encV2, 'utf8');
   }
 
@@ -310,7 +310,7 @@ function main() {
     copyDirRecursive(path.join(ROOT, 'icons'), path.join(distRoot, 'icons'));
   }
 
-  console.log(`Built ${files.length} providers -> v1 (obfuscated) + v2 (ANV1 + __anivio_unseal: ${sealedCount} URL-sealed, ${unsealedFallbackCount} guard-sealed).`);
+  console.log(`Built ${files.length} providers -> ANV1 + __anivio_unseal across providers/, dist/v1, dist/v2 (${sealedCount} URL-sealed, ${unsealedFallbackCount} guard-sealed).`);
 }
 
 main();

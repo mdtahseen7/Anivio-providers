@@ -116,19 +116,30 @@ function evalLikeAnivioPluginRuntime(code, filename, { includeUnseal = false, se
   let evalFailures = 0;
   for (const sc of manifest.scrapers) {
     const file = path.basename(sc.filename);
-    const v1Code = fs.readFileSync(path.join(V1_DIR, file), 'utf8');
+    const v1Enc = fs.readFileSync(path.join(V1_DIR, file), 'utf8');
     const v2Enc = fs.readFileSync(path.join(V2_DIR, file), 'utf8');
 
-    // 1. Verify v1 obfuscated JS loads & exports getStreams cleanly
+    // 1. Verify v1 (providers/*.js) ANV1 decrypts & executes cleanly with __anivio_unseal
+    let v1Code = '';
     try {
-      const r1 = evalLikeAnivioPluginRuntime(v1Code, `v1/${file}`);
+      v1Code = decryptAnv1Envelope(v1Enc, envelopeKey);
+      const r1 = evalLikeAnivioPluginRuntime(v1Code, `v1/${file}`, { includeUnseal: true, sealKey });
       if (typeof r1.getStreams !== 'function') throw new Error('v1 missing getStreams');
     } catch (e) {
       console.error(`FAIL v1 eval ${file}: ${e.message}`);
       evalFailures++;
     }
 
-    // 2. Verify v2 ANV1 decrypts & executes cleanly with __anivio_unseal
+    // 2. Verify v1 REJECTS execution outside Anivio (missing __anivio_unseal)
+    try {
+      evalLikeAnivioPluginRuntime(v1Code, `v1-no-unseal/${file}`, { includeUnseal: false });
+      console.error(`FAIL v1 anti-copy check ${file}: executed without __anivio_unseal!`);
+      evalFailures++;
+    } catch (_) {
+      // Expected throw!
+    }
+
+    // 3. Verify v2 ANV1 decrypts & executes cleanly with __anivio_unseal
     let v2Code = '';
     try {
       v2Code = decryptAnv1Envelope(v2Enc, envelopeKey);
@@ -139,7 +150,7 @@ function evalLikeAnivioPluginRuntime(code, filename, { includeUnseal = false, se
       evalFailures++;
     }
 
-    // 3. Verify v2 REJECTS execution outside Anivio (missing __anivio_unseal)
+    // 4. Verify v2 REJECTS execution outside Anivio (missing __anivio_unseal)
     try {
       evalLikeAnivioPluginRuntime(v2Code, `v2-no-unseal/${file}`, { includeUnseal: false });
       console.error(`FAIL v2 anti-copy check ${file}: executed without __anivio_unseal!`);
@@ -152,7 +163,7 @@ function evalLikeAnivioPluginRuntime(code, filename, { includeUnseal = false, se
   console.log(`Static & Runtime Eval Check: ${manifest.scrapers.length} providers checked, evalFailures=${evalFailures}`);
   if (evalFailures > 0) process.exit(1);
 
-  // 4. Live smoke test across representative providers (both v1 obfuscated and v2 ANV1 encrypted)
+  // 5. Live smoke test across representative providers (both providers/*.js and dist/v2 ANV1 encrypted)
   const SMOKE = [
     { file: 'subsplease.js', id: '209867', type: 'tv', s: 1, e: 1 },
     { file: 'animeworldindia.js', id: '1429', type: 'tv', s: 1, e: 1 },
@@ -164,10 +175,10 @@ function evalLikeAnivioPluginRuntime(code, filename, { includeUnseal = false, se
 
   let liveFailures = 0;
   for (const tc of SMOKE) {
-    const v1Code = fs.readFileSync(path.join(V1_DIR, tc.file), 'utf8');
+    const v1Code = decryptAnv1Envelope(fs.readFileSync(path.join(V1_DIR, tc.file), 'utf8'), envelopeKey);
     const v2Code = decryptAnv1Envelope(fs.readFileSync(path.join(V2_DIR, tc.file), 'utf8'), envelopeKey);
 
-    const p1 = evalLikeAnivioPluginRuntime(v1Code, `v1/${tc.file}`);
+    const p1 = evalLikeAnivioPluginRuntime(v1Code, `v1/${tc.file}`, { includeUnseal: true, sealKey });
     const p2 = evalLikeAnivioPluginRuntime(v2Code, `v2/${tc.file}`, { includeUnseal: true, sealKey });
 
     const [s1, s2] = await Promise.all([
