@@ -1,4 +1,8 @@
 node_modules/
+package-lock.json
 .DS_Store
 Thumbs.db
 *.log
+src/
+dist/
+.anivio-keys.json

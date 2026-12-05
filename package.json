@@ -1,0 +1,13 @@
+{
+  "name": "anivio-providers",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Protected build & encryption pipeline for Anivio stream providers",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "verify": "node scripts/verify.js"
+  },
+  "devDependencies": {
+    "javascript-obfuscator": "^4.1.1"
+  }
+}
