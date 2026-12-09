@@ -20,10 +20,11 @@ All plugins execute natively inside Anivio's embedded **QuickJS** runtime with z
 
 ---
 
-## Available Providers (48 Active)
+## Available Providers (49 Active)
 
 | Provider | Content Type | Stream Format | Highlights & Features | Status |
 |---|---|---|---|:---:|
+| **MovieBox Hindi** | Anime (Hindi Dub) | MP4 / DASH | MovieBox/AOneRoom Hindi Dubbed anime series & movies with signed CDN MP4 and multi-quality DASH streams | ✅ Active |
 | **AnimeWorld India** | Anime (Multi-Audio) | HLS (m3u8) | WatchAnimeWorld India 1080p multi-audio HLS (Hindi, Tamil, Telugu, Malayalam, Bengali, Marathi, English, Japanese) with subtitles | ✅ Active |
 | **AniXo Hindi** | Anime (Hindi Dub) | MP4 / HLS | Authentic 1080p Full HD Hindi Dubbed anime series & movies with pure JS XOR decryption | ✅ Active |
 | **AnimeLok (Hindi Dub)** | Anime | HLS (m3u8) | Native Multi-Audio HLS (Hindi, Tamil, Telugu, English, Japanese) up to 1080p via direct JSON API | ✅ Active |

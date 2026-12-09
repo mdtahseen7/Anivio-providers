@@ -170,6 +170,7 @@ function evalLikeAnivioPluginRuntime(code, filename, { includeUnseal = false, se
     { file: 'kotokai.js', id: '603', type: 'tv', s: 1, e: 1 },
     { file: 'anv.js', id: '603', type: 'tv', s: 1, e: 1 },
     { file: 'anifam.js', id: '1429', type: 'tv', s: 1, e: 1 },
+    { file: 'moviebox.js', id: '603', type: 'tv', s: 1, e: 1 },
     { file: 'hentaimama.js', id: '603', type: 'tv', s: 1, e: 1 },
   ];
 
