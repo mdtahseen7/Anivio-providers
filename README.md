@@ -20,10 +20,13 @@ All plugins execute natively inside Anivio's embedded **QuickJS** runtime with z
 
 ---
 
-## Available Providers (49 Active)
+## Available Providers (52 Active)
 
 | Provider | Content Type | Stream Format | Highlights & Features | Status |
 |---|---|---|---|:---:|
+| **HinataTV** | Anime | HLS (m3u8) | HinataTV AnimePapa 1080p/720p direct HLS & MegaPlay streams, Sub & Dub audio, multilingual WebVTT subtitles | ✅ Active |
+| **AniGato** | Anime | HLS (m3u8) | AniGato multi-server Sub & Dub 1080p HLS streams with multilingual ASS & VTT subtitles | ✅ Active |
+| **Zanix** | Anime | HLS (m3u8) | Zanix Sub & Dub 1080p HLS streams via NovusCloud (R-Cloud) with multilingual WebVTT subtitles | ✅ Active |
 | **MovieBox Hindi** | Anime (Hindi Dub) | MP4 / DASH | MovieBox/AOneRoom Hindi Dubbed anime series & movies with signed CDN MP4 and multi-quality DASH streams | ✅ Active |
 | **AnimeWorld India** | Anime (Multi-Audio) | HLS (m3u8) | WatchAnimeWorld India 1080p multi-audio HLS (Hindi, Tamil, Telugu, Malayalam, Bengali, Marathi, English, Japanese) with subtitles | ✅ Active |
 | **AniXo Hindi** | Anime (Hindi Dub) | MP4 / HLS | Authentic 1080p Full HD Hindi Dubbed anime series & movies with pure JS XOR decryption | ✅ Active |
@@ -80,17 +83,18 @@ All plugins execute natively inside Anivio's embedded **QuickJS** runtime with z
 
 ```
 Anivio-providers/
-├── manifest.json            # Repository manifest listing all 48 available providers
+├── manifest.json            # Repository manifest listing all 52 available providers
 ├── package.json             # Build, verification, and VPS deploy scripts
 ├── icons/                   # Local provider icon assets (PNG / ICO)
 ├── scripts/
 │   ├── build.js             # Builds ANV1 + __anivio_unseal encrypted bundles
-│   ├── verify.js            # Runs 48/48 eval + anti-copy + live stream checks
+│   ├── verify.js            # Runs 52/52 eval + anti-copy + live stream checks
 │   └── deploy.js            # One-command build, verify, VPS upload, and Cloudflare purge
 ├── providers/               # Built ANV1-encrypted provider bundles
 │   ├── anibd.js             # AniBD anime provider
 │   ├── anichi.js            # AniChi provider
 │   ├── anifam.js            # AniFam anime provider (Sub & Dub, HD-1)
+│   ├── anigato.js           # AniGato multi-server Sub & Dub HLS provider
 │   ├── anihub.js            # AniHub (Hindi Dub) provider
 │   ├── anikage.js           # Anikage provider
 │   ├── anikoto.js           # Anikoto anime provider (multi-mirror)
@@ -119,6 +123,7 @@ Anivio-providers/
 │   ├── hentaigasm.js        # Hentaigasm provider
 │   ├── hentaimama.js        # HentaiMama 18+ provider
 │   ├── hianime.js           # HiAnime provider
+│   ├── hinatatv.js          # HinataTV (AnimePapa + MegaPlay) HLS provider
 │   ├── hstream.js           # Hstream 18+ MP4 + ASS subtitle provider
 │   ├── kickassanime.js      # KickAssAnime provider
 │   ├── kisskh.js            # KissKH drama & anime provider
@@ -127,6 +132,7 @@ Anivio-providers/
 │   ├── megaplay.js          # MegaPlay provider
 │   ├── mkissa.js            # MKissa provider
 │   ├── mmani.js             # Standalone MMani (Anime BD) provider
+│   ├── moviebox.js          # MovieBox Hindi Dubs MP4/DASH provider
 │   ├── nyaa.js              # Nyaa direct torrent provider
 │   ├── oppaistream.js       # OppaiStream provider
 │   ├── pahenime.js          # Pahenime multi-audio provider (Luna /hls strip proxy)
@@ -135,7 +141,8 @@ Anivio-providers/
 │   ├── subsplease.js        # SubsPlease official torrent & debrid provider
 │   ├── torrentio.js         # Torrentio (P2P / Stremio) provider
 │   ├── uniquestream.js      # AnimeStream (UniqueStream) provider
-│   └── watchhentai.js       # WatchHentai provider
+│   ├── watchhentai.js       # WatchHentai provider
+│   └── zanix.js             # Zanix (NovusCloud R-Cloud) Sub & Dub HLS provider
 └── README.md
 ```
 
@@ -158,7 +165,7 @@ Readable provider sources (`src/providers/`), encrypted release artifacts (`dist
 
 ```bash
 npm run build            # Generates ANV1-encrypted bundles across providers/, dist/v1, and dist/v2
-npm run verify           # Verifies all 48 providers (ANV1 decrypt, __anivio_unseal guard, live smoke tests)
+npm run verify           # Verifies all 52 providers (ANV1 decrypt, __anivio_unseal guard, live smoke tests)
 npm run deploy           # build + verify + upload to anivio.eu.cc + purge Cloudflare cache
 npm run deploy -- --push # Same as above, plus commits and pushes updated artifacts to main
 ```
